@@ -17,7 +17,7 @@ export const SITE = {
   enterpriseRawBaseUrl:
     'https://raw.githubusercontent.com/asimasiddiqui/enterprise-ai-production-kit/main/01-agent-control-plane',
   voiceRepoUrl: 'https://github.com/asimasiddiqui/voice-agents-production-kit',
-  linkedinUrl: 'https://www.linkedin.com',
+  linkedinUrl: 'https://www.linkedin.com/in/asimasiddiqui/',
 } as const;
 
 export const CATEGORIES = [
