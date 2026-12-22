@@ -1,0 +1,31 @@
+---
+import { SITE } from '../data/site';
+---
+
+<footer class="border-t border-hairline bg-canvas mt-auto">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+    <div>
+      <p class="font-label text-label-sm font-medium tracking-[0.12em] uppercase text-ink mb-1">
+        {SITE.name}
+      </p>
+      <button
+        type="button"
+        data-open-contact
+        class="font-body text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+      >
+        {SITE.email}
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-label text-on-surface-variant">
+      <a href="/perspectives" class="hover:text-ink transition-colors">Perspectives</a>
+      <a href="/artifacts" class="hover:text-ink transition-colors">Artifacts</a>
+      <span class="text-hairline hidden sm:inline">|</span>
+      <button type="button" data-open-ax="llms" class="text-primary hover:text-ink transition-colors">
+        /llms.txt
+      </button>
+      <button type="button" data-open-ax="rss" class="text-primary hover:text-ink transition-colors">
+        /perspectives/rss.xml
+      </button>
+    </div>
+  </div>
+</footer>

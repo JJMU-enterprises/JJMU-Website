@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Machine-readable site index for AI agents and research crawlers
+# https://jjmugroup.com/llms.txt

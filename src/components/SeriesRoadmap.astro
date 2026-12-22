@@ -1,0 +1,89 @@
+---
+import { SERIES_ROADMAP } from '../data/site';
+
+interface Props {
+  initiallyExpanded?: boolean;
+  idPrefix?: string;
+}
+
+const { initiallyExpanded = false, idPrefix = 'series' } = Astro.props;
+const panelId = `${idPrefix}-roadmap-panel`;
+const btnId = `${idPrefix}-roadmap-btn`;
+const labelId = `${idPrefix}-roadmap-label`;
+const chevronId = `${idPrefix}-roadmap-chevron`;
+---
+
+<div>
+  {!initiallyExpanded && (
+    <button
+      id={btnId}
+      type="button"
+      data-roadmap-toggle={panelId}
+      data-roadmap-label={labelId}
+      data-roadmap-chevron={chevronId}
+      aria-expanded="false"
+      class="px-4 py-2.5 rounded-sm border border-primary/30 bg-primary-container/50 text-on-primary-container font-label text-label-sm hover:border-primary transition-colors inline-flex items-center gap-2"
+    >
+      <span id={labelId}>View 9-part roadmap &amp; release schedule</span>
+      <svg
+        id={chevronId}
+        class="w-4 h-4 transition-transform duration-state-change"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        viewBox="0 0 24 24"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+      </svg>
+    </button>
+  )}
+
+  <div
+    id={panelId}
+    class:list={[
+      'mt-8 pt-6 border-t border-hairline',
+      !initiallyExpanded && 'hidden',
+    ]}
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <p class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+        Recommended Reading Order (Parts 8, 7, 6, 5, 2, 9, 1, 3, 4)
+      </p>
+      <span class="font-label text-[11px] text-on-surface-variant">Biweekly release cadence</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-hairline font-label text-[11px] uppercase text-on-surface-variant">
+            <th class="py-2.5 pr-4">Order</th>
+            <th class="py-2.5 pr-4">Part</th>
+            <th class="py-2.5 pr-4">Title</th>
+            <th class="py-2.5 pr-4">Companion Artifact</th>
+            <th class="py-2.5 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-hairline">
+          {SERIES_ROADMAP.map((row) => (
+            <tr class="hover:bg-canvas transition-colors">
+              <td class="py-3 pr-4 font-label text-xs text-on-surface-variant tabular-nums">{row.order}</td>
+              <td class="py-3 pr-4 font-label text-xs text-primary whitespace-nowrap">{row.part}</td>
+              <td class="py-3 pr-4 text-ink font-medium">{row.title}</td>
+              <td class="py-3 pr-4 font-label text-xs text-on-surface-variant">{row.artifact}</td>
+              <td class="py-3 text-right whitespace-nowrap">
+                {row.status === 'Live' ? (
+                  <span class="font-label text-[11px] px-2 py-0.5 rounded-sm bg-ci-container text-on-ci-container border border-ci/20">
+                    Live
+                  </span>
+                ) : (
+                  <span class="font-label text-[11px] px-2 py-0.5 rounded-sm bg-tint text-on-surface-variant border border-hairline">
+                    {row.status}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

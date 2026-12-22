@@ -1,0 +1,253 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactModal from '../components/ContactModal.astro';
+import AxPreviewModal from '../components/AxPreviewModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  activeNav?: 'home' | 'perspectives' | 'artifacts';
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title = SITE.defaultTitle,
+  description = SITE.defaultDescription,
+  canonicalPath = Astro.url.pathname,
+  activeNav = 'home',
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+
+const cleanPath = canonicalPath === '/' ? '' : canonicalPath.replace(/\/$/, '');
+const canonicalUrl = `${SITE.url}${cleanPath}`;
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="JJMU Advisory Group | Perspectives" href="/perspectives/rss.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body class="bg-canvas text-on-surface font-body min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-container">
+    <Header activeNav={activeNav} />
+
+    <main class="flex-1 page-enter">
+      <slot />
+    </main>
+
+    <Footer />
+    <ContactModal />
+    <AxPreviewModal />
+
+    <script is:inline>
+      (() => {
+        const email = 'asim@jjmugroup.com';
+        const contactModal = document.getElementById('contactModal');
+        const axModal = document.getElementById('axModal');
+        const mailtoLink = document.getElementById('mailtoLink');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        let currentAxKey = 'llms';
+
+        function copyText(text, btn, defaultLabel) {
+          const finish = (ok) => {
+            if (!btn) return;
+            btn.textContent = ok ? 'Copied' : 'Copy failed';
+            setTimeout(() => {
+              btn.textContent = defaultLabel;
+            }, 1800);
+          };
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(
+              () => finish(true),
+              () => fallbackCopy(text, finish)
+            );
+          } else {
+            fallbackCopy(text, finish);
+          }
+        }
+
+        function fallbackCopy(text, cb) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            cb(true);
+          } catch {
+            cb(false);
+          }
+        }
+
+        function setSelectedTopic(topic) {
+          document.querySelectorAll('[data-contact-topic]').forEach((btn) => {
+            const isSelected = btn.getAttribute('data-contact-topic') === topic;
+            btn.className = isSelected
+              ? 'text-left px-3 py-2 rounded-sm border text-xs transition-colors border-primary bg-primary-container text-on-primary-container font-medium'
+              : 'text-left px-3 py-2 rounded-sm border text-xs transition-colors border-hairline bg-canvas text-on-surface-variant hover:border-primary/40 hover:text-ink';
+          });
+          if (mailtoLink) {
+            const subject = encodeURIComponent(`JJMU Advisory Inquiry: ${topic}`);
+            mailtoLink.setAttribute('href', `mailto:${email}?subject=${subject}`);
+          }
+        }
+
+        function openContactModal(preselectedTopic) {
+          if (preselectedTopic) {
+            setSelectedTopic(preselectedTopic);
+          }
+          if (contactModal) {
+            contactModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+          }
+        }
+
+        function closeAllModals() {
+          if (contactModal) contactModal.classList.add('hidden');
+          if (axModal) axModal.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+
+        function openAxModal(type) {
+          const data = window.__JJMU_AX_DATA__ && window.__JJMU_AX_DATA__[type];
+          if (!data || !axModal) return;
+          currentAxKey = type;
+          const titleEl = document.getElementById('axModalTitle');
+          const contentEl = document.getElementById('axModalContent');
+          const rawLinkEl = document.getElementById('axRawLink');
+          const copyBtn = document.getElementById('copyAxBtn');
+          if (titleEl) titleEl.textContent = data.title;
+          if (contentEl) contentEl.textContent = data.content;
+          if (rawLinkEl) rawLinkEl.setAttribute('href', data.href);
+          if (copyBtn) copyBtn.textContent = 'Copy file';
+          axModal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+
+        if (mobileMenuBtn && mobileMenu) {
+          mobileMenuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+          });
+        }
+
+        document.addEventListener('click', (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+
+          if (target.closest('[data-mobile-close]') && mobileMenu && mobileMenuBtn) {
+            mobileMenu.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          }
+
+          const openContactBtn = target.closest('[data-open-contact]');
+          if (openContactBtn) {
+            openContactModal(openContactBtn.getAttribute('data-contact-preselect') || undefined);
+            return;
+          }
+
+          if (target.closest('[data-close-contact]') || target === contactModal) {
+            closeAllModals();
+            return;
+          }
+
+          const topicBtn = target.closest('[data-contact-topic]');
+          if (topicBtn) {
+            const topic = topicBtn.getAttribute('data-contact-topic');
+            if (topic) setSelectedTopic(topic);
+            return;
+          }
+
+          const axBtn = target.closest('[data-open-ax]');
+          if (axBtn) {
+            openAxModal(axBtn.getAttribute('data-open-ax') || 'llms');
+            return;
+          }
+
+          if (target.closest('[data-close-ax]') || target === axModal) {
+            closeAllModals();
+            return;
+          }
+
+          const copyAxBtn = target.closest('#copyAxBtn');
+          if (copyAxBtn && window.__JJMU_AX_DATA__ && window.__JJMU_AX_DATA__[currentAxKey]) {
+            copyText(window.__JJMU_AX_DATA__[currentAxKey].content, copyAxBtn, 'Copy file');
+            return;
+          }
+
+          const genericCopyBtn = target.closest('[data-copy-text]');
+          if (genericCopyBtn) {
+            const txt = genericCopyBtn.getAttribute('data-copy-text') || '';
+            const def = genericCopyBtn.getAttribute('data-copy-default') || 'Copy';
+            copyText(txt, genericCopyBtn, def);
+            return;
+          }
+
+          const roadmapToggle = target.closest('[data-roadmap-toggle]');
+          if (roadmapToggle) {
+            const panelId = roadmapToggle.getAttribute('data-roadmap-toggle');
+            const labelId = roadmapToggle.getAttribute('data-roadmap-label');
+            const chevronId = roadmapToggle.getAttribute('data-roadmap-chevron');
+            const panel = panelId ? document.getElementById(panelId) : null;
+            const label = labelId ? document.getElementById(labelId) : null;
+            const chevron = chevronId ? document.getElementById(chevronId) : null;
+            if (panel) {
+              const willShow = panel.classList.contains('hidden');
+              panel.classList.toggle('hidden');
+              roadmapToggle.setAttribute('aria-expanded', String(willShow));
+              if (label) {
+                label.textContent = willShow
+                  ? 'Hide 9-part roadmap & release schedule'
+                  : 'View 9-part roadmap & release schedule';
+              }
+              if (chevron) {
+                chevron.style.transform = willShow ? 'rotate(180deg)' : 'rotate(0deg)';
+              }
+            }
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeAllModals();
+        });
+      })();
+    </script>
+  </body>
+</html>

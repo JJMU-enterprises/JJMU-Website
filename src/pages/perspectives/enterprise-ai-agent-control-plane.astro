@@ -1,0 +1,462 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, CHECKLIST_MILESTONES, RACI_MATRIX, PRIMARY_SOURCES } from '../../data/site';
+
+const SEO_TITLE = 'AI Agent Control Plane: Stop Shared Service Account Leaks';
+const EDITORIAL_H1 = 'Everyone Spent 2026 Shipping AI Agents. December Proved Nobody Built the Control Plane.';
+const META_DESCRIPTION =
+  'Why IAM and MCP alone leave enterprise AI agent data exposed, three hybrid operational traps, and a 30-day rollout checklist to distributed enforcement.';
+
+const REGO_PLAIN = `package agent.control_plane
+
+import rego.v1
+
+default allow := false
+
+# Security Invariant 1: Hard-ban catch-all tools that bypass fine-grained checks
+banned_tools := {
+    "run_sql_query",
+    "generic_http_get",
+    "exec_shell",
+    "wildcard_db_read",
+}
+
+deny contains msg if {
+    banned_tools[input.tool.name]
+    msg := sprintf("banned catch-all tool blocked: %s", [input.tool.name])
+}
+
+# Security Invariant 2: Require both human subject (sub) and agent actor (act)
+deny contains msg if {
+    not input.identity.sub
+    msg := "missing originating human identity (sub claim)"
+}
+
+deny contains msg if {
+    not input.identity.act
+    msg := "missing agent workload identity (act claim)"
+}
+
+# Security Invariant 3: Prevent cross-tenant reads before backend execution
+deny contains msg if {
+    input.identity.tenant_id != input.resource.tenant_id
+    msg := "cross-tenant access prohibited"
+}
+
+# Security Invariant 4: Require step-up human approval on write or destructive actions
+deny contains msg if {
+    input.tool.effect in {"write", "delete"}
+    not input.approval.step_up_verified
+    msg := sprintf("step-up human approval required for %s tool: %s", [input.tool.effect, input.tool.name])
+}
+
+# App-team allow rule: only permits explicitly scoped tools when zero forbid invariants trigger
+allow if {
+    count(deny) == 0
+    input.tool.name in input.identity.allowed_tools
+}`;
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: EDITORIAL_H1,
+  alternativeHeadline: SEO_TITLE,
+  description: META_DESCRIPTION,
+  datePublished: '2026-12-21',
+  dateModified: '2026-12-21',
+  author: {
+    '@type': 'Person',
+    name: SITE.principal,
+    url: SITE.url,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  mainEntityOfPage: `${SITE.url}/perspectives/enterprise-ai-agent-control-plane`,
+};
+---
+
+<BaseLayout
+  title={SEO_TITLE}
+  description={META_DESCRIPTION}
+  canonicalPath="/perspectives/enterprise-ai-agent-control-plane"
+  activeNav="perspectives"
+  ogType="article"
+  jsonLd={articleJsonLd}
+>
+  <article class="max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+    <!-- Breadcrumb -->
+    <a
+      href="/perspectives"
+      class="font-label text-label-sm text-on-surface-variant hover:text-ink transition-colors mb-8 inline-flex items-center gap-1.5"
+    >
+      <span>&lt;-</span> Back to Perspectives
+    </a>
+
+    <!-- Article Header -->
+    <header class="mb-8">
+      <p class="font-label text-label-sm tracking-wider uppercase text-primary mb-4">
+        2026-12-21 · ENTERPRISE AI &amp; GOVERNANCE · CANONICAL ESSAY · 11 MIN READ
+      </p>
+      <h1 class="font-headline text-3xl sm:text-5xl text-ink leading-tight mb-5">
+        {EDITORIAL_H1}
+      </h1>
+      <p class="font-body text-body-md sm:text-lg text-on-surface-variant leading-relaxed max-w-[68ch]">
+        {META_DESCRIPTION}
+      </p>
+    </header>
+
+    <!-- Jump to Artifacts Compact Anchor Box -->
+    <div class="mb-8 p-4 bg-tint border border-hairline rounded-sm flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-label">
+      <span class="text-on-surface-variant uppercase tracking-wider">Jump to artifacts:</span>
+      <a href="#artifact-checklist" class="text-primary hover:text-ink underline underline-offset-4">1. 30-Day Rollout Checklist (16 Milestones)</a>
+      <a href="#artifact-raci" class="text-primary hover:text-ink underline underline-offset-4">2. Policy Ownership RACI Matrix</a>
+      <a href="#artifact-rego" class="text-primary hover:text-ink underline underline-offset-4">3. Starter Envoy/OPA Guardrail Policy</a>
+      <a href="#primary-sources" class="text-primary hover:text-ink underline underline-offset-4">4. Primary Sources</a>
+    </div>
+
+    <!-- Download the Reusable Artifacts (GitHub) Callout Box -->
+    <div class="mb-12 p-6 bg-surface border border-hairline border-l-2 border-l-primary rounded-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <p class="font-label text-label-sm uppercase tracking-wider text-primary mb-1">Download the Reusable Artifacts (GitHub)</p>
+          <p class="font-label text-label-sm text-on-surface-variant">
+            <a href={SITE.enterpriseControlPlaneUrl} target="_blank" rel="noopener noreferrer" class="hover:text-primary underline underline-offset-4">
+              {SITE.githubUsername}/enterprise-ai-production-kit/01-agent-control-plane/ ↗
+            </a>
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-label text-[11px] text-on-ci-container bg-ci-container border border-ci/20 px-2.5 py-1 rounded-sm">
+            pytest CI: passing
+          </span>
+          <a
+            href="/artifacts"
+            class="font-label text-label-sm px-3 py-1.5 rounded-sm border border-ink/25 text-ink hover:border-primary hover:text-primary transition-colors"
+          >
+            View in Artifacts Hub
+          </a>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-label text-xs">
+        <a
+          href="/artifacts/01-agent-control-plane/30-day-control-plane-rollout-checklist.csv"
+          download
+          class="p-3 bg-canvas border border-hairline hover:border-primary/50 transition-colors rounded-sm block"
+        >
+          <div class="text-ink font-medium mb-1">30-day-control-plane-rollout-checklist.csv</div>
+          <div class="text-on-surface-variant text-[11px]">16 pass/fail milestones &amp; exit criteria ↓</div>
+        </a>
+        <a
+          href="/artifacts/01-agent-control-plane/policy-ownership-raci-matrix.csv"
+          download
+          class="p-3 bg-canvas border border-hairline hover:border-primary/50 transition-colors rounded-sm block"
+        >
+          <div class="text-ink font-medium mb-1">policy-ownership-raci-matrix.csv</div>
+          <div class="text-on-surface-variant text-[11px]">Three-way ownership &amp; CI gates ↓</div>
+        </a>
+        <a
+          href="/artifacts/01-agent-control-plane/envoy-opa-guardrails.rego"
+          download
+          class="p-3 bg-canvas border border-hairline hover:border-primary/50 transition-colors rounded-sm block"
+        >
+          <div class="text-ink font-medium mb-1">envoy-opa-guardrails.rego</div>
+          <div class="text-on-surface-variant text-[11px]">OPA Rego v1 egress guardrails ↓</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Editorial Reading Column -->
+    <div class="max-w-[68ch] space-y-6 font-body text-body-md text-ink/90 leading-relaxed">
+      <p>
+        In a two-week window this December, AWS introduced dedicated IAM identities for AI agents alongside automated reasoning guardrails, engineers from Anthropic, OpenAI, and Okta published the IETF Workload Authorization Grant draft on top of the Model Context Protocol (MCP), and an industry survey of 700 security leaders reported that 81 percent had already experienced an AI agent security incident in the past year. Enterprises spent 2026 proving they could ship AI agents. December proved they shipped them without a control plane.
+      </p>
+
+      <div class="p-5 bg-tint border border-hairline border-l-2 border-l-secondary rounded-sm text-body-sm text-on-surface-variant leading-relaxed">
+        <strong class="text-ink font-medium">Scope note:</strong> A full enterprise agent control plane has at least two deterministic layers: an <strong class="text-ink">authorization and execution plane</strong> (governing identity, tool scope, and data boundaries) and a <strong class="text-ink">decision and commercial invariant plane</strong> (governing whether an authorized action is grounded, accurate, and commercially sound). Establishing what an agent is permitted to do does not guarantee its conclusions are right. This essay focuses on the authorization and execution plane, because an unconstrained blast radius turns every downstream judgment mistake into a lateral-movement event.
+      </div>
+
+      <h2 class="font-headline text-headline-md text-ink pt-4">
+        1. Teams Mistook Autonomy for Automation
+      </h2>
+      <p>
+        Enterprise architects have spent two decades securing microservices, API gateways, and service-to-service pipelines. Yet smart engineering teams repeatedly wired 2026 agent pilots to broad shared service accounts, static API keys, or piggybacked user OAuth tokens. The root cause is architectural misclassification. Teams mistook autonomy for automation.
+      </p>
+      <p>
+        In traditional software automation, deterministic code owns the I/O boundary. A script calls an API, parses defined fields, and routes outputs along predictable branches. With an AI agent, an API or MCP tool call pulls raw, untrusted records straight into a probabilistic reasoning loop. Instead of wrapping bounded AI steps inside a deterministic harness, teams made the language model the orchestrator.
+      </p>
+
+      <h2 class="font-headline text-headline-md text-ink pt-4">
+        2. How a Shared Service Account Becomes a Privilege-Escalation Bridge
+      </h2>
+      <p>
+        Consider a recurring failure pattern showing up in internal enterprise support rollouts. An engineering support agent is wired to a single shared service account with broad read access across tickets, internal documentation, and production logs. Three weeks into production, a junior support representative asks the agent to summarize a customer ticket containing a hidden prompt injection.
+      </p>
+      <p>
+        Operating under the shared service account rather than the representative's role, the agent queries the executive escalation queue and posts the result directly into a public ticket comment. Backend logs show only the shared service account. Tracing the action back to the originating user takes four hours, and the agent has functioned as a privilege-escalation bridge across internal security boundaries.
+      </p>
+
+      <h2 class="font-headline text-headline-md text-ink pt-4">
+        3. Drawing the Control Plane Boundary: Manage Centrally, Enforce Ahead of Execution
+      </h2>
+      <p>
+        Giving an agent its own IAM badge and connecting it to an MCP server does not fix data-boundary exposure on its own. Authentication proves who is calling; it does not enforce fine-grained data scope or stop a model from chaining valid tools in unintended ways. Teams typically attempt four boundary placements:
+      </p>
+      <ol class="list-decimal pl-5 space-y-3 text-body-md text-ink/90">
+        <li>
+          <strong class="text-ink">Inside the prompt or agent runtime (Post-hoc filtering):</strong> Once restricted data enters model context, the security boundary is already lost. Inspecting or redacting payloads after a backend query runs is too late. Prevention belongs ahead of execution.
+        </li>
+        <li>
+          <strong class="text-ink">Bloating the north-south API gateway:</strong> Embedding field-level business authorization rules for hundreds of agent tools inside a shared ingress API gateway violates single responsibility and creates fragile deployment coupling.
+        </li>
+        <li>
+          <strong class="text-ink">Single-cloud managed guardrail lock-in:</strong> Encoding core authorization invariants exclusively inside one hyperscaler's managed runtime leaves hybrid and multi-cloud estates fragmented.
+        </li>
+        <li>
+          <strong class="text-ink">Centralized policy management with distributed enforcement ahead of execution (Recommended pattern):</strong> Decouple policy definitions from both the agent framework and any single cloud provider. Manage global forbid invariants, versioned policy bundles, CI schema checks, and unified audit schemas centrally, then distribute enforcement close to the workload through Envoy and Open Policy Agent (OPA), Cedar, or OpenFGA sidecars, domain MCP gateways, or native data-layer controls, paired with narrow machine-oriented endpoints rather than open SQL or wildcard readers.
+        </li>
+      </ol>
+
+      <h2 class="font-headline text-headline-md text-ink pt-4">
+        4. Three Hybrid-Enterprise Operational Traps After Day 30
+      </h2>
+      <p>
+        In hybrid enterprise environments, agent control planes rarely fail because the underlying proxy or policy engine breaks. They fail operationally across three predictable seams:
+      </p>
+      <ul class="space-y-4">
+        <li>
+          <strong class="text-ink">Trap 1: Context hydration latency versus stale revocation.</strong> Deciding whether User A can access Customer Record B requires live relationship data from identity providers or CRM systems. Synchronous hops on every tool call inflate p99 latency and trigger agent loop timeouts; aggressive edge caching creates a revocation window where an offboarded user's agent retains access. Teams must sign an explicit maximum revocation window SLA upfront.
+        </li>
+        <li>
+          <strong class="text-ink">Trap 2: Policy sprawl versus tool schema drift.</strong> Teams start with five clean Rego or Cedar rules and end up with hundreds inspecting nested MCP payloads. When an application team renames <code class="font-label text-xs bg-tint px-1.5 py-0.5 rounded-sm">account_id</code> to <code class="font-label text-xs bg-tint px-1.5 py-0.5 rounded-sm">tenantId</code> in a separate repository, loose rules fail open and strict rules break production silently. Tool-level policy files must live in the same repository as tool schemas and fail CI on unmatched diffs.
+        </li>
+        <li>
+          <strong class="text-ink">Trap 3: The Security versus Platform ownership deadlock.</strong> When developers must file Security tickets for every new MCP tool parameter, they route around the bottleneck by building generic catch-all tools such as <code class="font-label text-xs bg-tint px-1.5 py-0.5 rounded-sm">run_sql_query</code> or <code class="font-label text-xs bg-tint px-1.5 py-0.5 rounded-sm">generic_http_get</code>. Splitting ownership across Platform, Application, and Security teams removes the ticket queue without surrendering non-negotiable guardrails.
+        </li>
+      </ul>
+    </div>
+
+    <!-- ARTIFACT 1: 30-Day Rollout Checklist (Full 16 Milestones) -->
+    <section id="artifact-checklist" class="mt-12 pt-8 border-t border-hairline">
+      <div class="max-w-[68ch] mb-6">
+        <p class="font-label text-label-sm uppercase tracking-wider text-primary mb-2">ARTIFACT 01 · 30-DAY TRIAGE WEDGE TO DAY-90 DISTRIBUTION</p>
+        <h2 class="font-headline text-headline-md text-ink mb-3">
+          30-Day Agent Control Plane Rollout Checklist
+        </h2>
+        <p class="font-body text-body-sm sm:text-body-md text-on-surface-variant leading-relaxed">
+          A single central egress proxy is a Week 1 triage wedge to gain fast visibility over unmanaged shared accounts, not a permanent single-choke-point topology. Once visibility and baseline guardrails hold, distribute the same centrally managed policy bundles to workload sidecars, domain gateways, and downstream data stores.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto border border-hairline rounded-sm bg-surface">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-hairline bg-tint font-label text-[11px] uppercase text-on-surface-variant">
+              <th class="py-3 px-3.5 whitespace-nowrap">ID</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">Phase</th>
+              <th class="py-3 px-3.5">Milestone</th>
+              <th class="py-3 px-3.5 whitespace-nowrap">Owner</th>
+              <th class="py-3 px-3.5">Pass / Fail Exit Criterion</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline">
+            {CHECKLIST_MILESTONES.map((row) => (
+              <tr class="hover:bg-canvas transition-colors align-top">
+                <td class="py-3 px-3.5 font-label text-xs text-primary font-medium whitespace-nowrap">{row.id}</td>
+                <td class="py-3 px-3.5 font-label text-[11px] text-on-surface-variant whitespace-nowrap">{row.phase}</td>
+                <td class="py-3 px-3.5 text-ink font-medium">{row.milestone}</td>
+                <td class="py-3 px-3.5 font-label text-[11px] text-on-surface-variant whitespace-nowrap">{row.owner}</td>
+                <td class="py-3 px-3.5 text-on-surface-variant">{row.criterion}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ARTIFACT 2: Policy Ownership RACI Matrix -->
+    <section id="artifact-raci" class="mt-12 pt-8 border-t border-hairline">
+      <div class="max-w-[68ch] mb-6">
+        <p class="font-label text-label-sm uppercase tracking-wider text-primary mb-2">ARTIFACT 02 · OPERATING MODEL</p>
+        <h2 class="font-headline text-headline-md text-ink mb-3">
+          Policy Ownership &amp; CI Invariant Matrix
+        </h2>
+        <p class="font-body text-body-sm sm:text-body-md text-on-surface-variant leading-relaxed">
+          Platform owns enforcement runtimes and bundle distribution. Application teams author tool-level allow rules alongside tool code. Security owns non-negotiable global forbid invariants enforced automatically in CI.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto border border-hairline rounded-sm bg-surface">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-hairline bg-tint font-label text-[11px] uppercase text-on-surface-variant">
+              <th class="py-3 px-3.5">Control Plane Layer</th>
+              <th class="py-3 px-3.5">Platform Team</th>
+              <th class="py-3 px-3.5">App / Product Team</th>
+              <th class="py-3 px-3.5">Security Team</th>
+              <th class="py-3 px-3.5">Automated CI / Runtime Gate</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline">
+            {RACI_MATRIX.map((row) => (
+              <tr class="hover:bg-canvas transition-colors align-top">
+                <td class="py-3 px-3.5 font-medium text-ink">{row.layer}</td>
+                <td class="py-3 px-3.5 text-on-surface-variant">{row.platform}</td>
+                <td class="py-3 px-3.5 text-on-surface-variant">{row.app}</td>
+                <td class="py-3 px-3.5 text-on-surface-variant">{row.security}</td>
+                <td class="py-3 px-3.5 font-label text-[11px] text-primary">{row.gate}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ARTIFACT 3: Starter Envoy / OPA Rego Policy -->
+    <section id="artifact-rego" class="mt-12 pt-8 border-t border-hairline">
+      <div class="max-w-[68ch] mb-6">
+        <p class="font-label text-label-sm uppercase tracking-wider text-primary mb-2">ARTIFACT 03 · DETERMINISTIC POLICY-AS-CODE</p>
+        <h2 class="font-headline text-headline-md text-ink mb-3">
+          Starter Envoy / OPA Guardrail Policy (Rego v1)
+        </h2>
+        <p class="font-body text-body-sm sm:text-body-md text-on-surface-variant leading-relaxed">
+          This starter bundle fails closed by default, blocks banned catch-all tools, requires both originating human identity (<code class="font-label text-xs bg-tint px-1.5 py-0.5 rounded-sm">sub</code>) and agent workload identity (<code class="font-label text-xs bg-tint px-1.5 py-0.5 rounded-sm">act</code>), blocks cross-tenant reads before backend execution, and gates write or destructive actions behind step-up human approval.
+        </p>
+      </div>
+
+      <div class="bg-surface border border-hairline rounded-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-tint border-b border-hairline flex flex-wrap items-center justify-between gap-2 font-label text-xs text-on-surface-variant">
+          <span>01-agent-control-plane/envoy-opa-guardrails.rego</span>
+          <div class="flex items-center gap-3">
+            <span class="text-ci font-medium">OPA Rego v1 · Tested via pytest</span>
+            <button
+              type="button"
+              data-copy-text={REGO_PLAIN}
+              data-copy-default="Copy Rego"
+              class="px-2.5 py-1 rounded-sm border border-ink/20 bg-surface text-ink hover:border-primary transition-colors text-[11px]"
+            >
+              Copy Rego
+            </button>
+          </div>
+        </div>
+        <pre class="p-4 sm:p-5 overflow-x-auto font-label text-xs sm:text-[13px] leading-relaxed text-ink"><code><span class="rego-kw">package</span> agent.control_plane
+
+<span class="rego-kw">import</span> rego.v1
+
+<span class="rego-kw">default</span> <span class="rego-fn">allow</span> := <span class="rego-kw">false</span>
+
+<span class="rego-cm"># Security Invariant 1: Hard-ban catch-all tools that bypass fine-grained checks</span>
+<span class="rego-fn">banned_tools</span> := &#123;
+    <span class="rego-str">"run_sql_query"</span>,
+    <span class="rego-str">"generic_http_get"</span>,
+    <span class="rego-str">"exec_shell"</span>,
+    <span class="rego-str">"wildcard_db_read"</span>,
+&#125;
+
+<span class="rego-fn">deny</span> <span class="rego-kw">contains</span> msg <span class="rego-kw">if</span> &#123;
+    banned_tools[input.tool.name]
+    msg := sprintf(<span class="rego-str">"banned catch-all tool blocked: %s"</span>, [input.tool.name])
+&#125;
+
+<span class="rego-cm"># Security Invariant 2: Require both human subject (sub) and agent actor (act)</span>
+<span class="rego-fn">deny</span> <span class="rego-kw">contains</span> msg <span class="rego-kw">if</span> &#123;
+    <span class="rego-kw">not</span> input.identity.sub
+    msg := <span class="rego-str">"missing originating human identity (sub claim)"</span>
+&#125;
+
+<span class="rego-fn">deny</span> <span class="rego-kw">contains</span> msg <span class="rego-kw">if</span> &#123;
+    <span class="rego-kw">not</span> input.identity.act
+    msg := <span class="rego-str">"missing agent workload identity (act claim)"</span>
+&#125;
+
+<span class="rego-cm"># Security Invariant 3: Prevent cross-tenant reads before backend execution</span>
+<span class="rego-fn">deny</span> <span class="rego-kw">contains</span> msg <span class="rego-kw">if</span> &#123;
+    input.identity.tenant_id != input.resource.tenant_id
+    msg := <span class="rego-str">"cross-tenant access prohibited"</span>
+&#125;
+
+<span class="rego-cm"># Security Invariant 4: Require step-up human approval on write or destructive actions</span>
+<span class="rego-fn">deny</span> <span class="rego-kw">contains</span> msg <span class="rego-kw">if</span> &#123;
+    input.tool.effect <span class="rego-kw">in</span> &#123;<span class="rego-str">"write"</span>, <span class="rego-str">"delete"</span>&#125;
+    <span class="rego-kw">not</span> input.approval.step_up_verified
+    msg := sprintf(<span class="rego-str">"step-up human approval required for %s tool: %s"</span>, [input.tool.effect, input.tool.name])
+&#125;
+
+<span class="rego-cm"># App-team allow rule: only permits explicitly scoped tools when zero forbid invariants trigger</span>
+<span class="rego-fn">allow</span> <span class="rego-kw">if</span> &#123;
+    count(deny) == 0
+    input.tool.name <span class="rego-kw">in</span> input.identity.allowed_tools
+&#125;</code></pre>
+      </div>
+    </section>
+
+    <!-- What to Do Monday -->
+    <section class="mt-12 pt-8 border-t border-hairline max-w-[68ch] space-y-4 font-body text-body-md text-ink/90 leading-relaxed">
+      <h2 class="font-headline text-headline-md text-ink">What to Do Monday</h2>
+      <ol class="list-decimal pl-5 space-y-3">
+        <li>
+          <strong class="text-ink">Pull your credential inventory before lunch.</strong> List every production and pilot agent along with the exact API key, OAuth client, or service account it uses. Flag every shared credential serving more than one user role.
+        </li>
+        <li>
+          <strong class="text-ink">Stand up an audit-mode egress proxy wedge.</strong> Route outbound tool and MCP calls for your highest-risk unmanaged agent through a central proxy first to log (Agent_ID, Human_User_ID, Tool_Name, Target_Resource) without breaking live workflows.
+        </li>
+        <li>
+          <strong class="text-ink">Kill your top three catch-all tools.</strong> Replace open database readers and wildcard search tools with narrow, single-purpose endpoints whose arguments can be validated deterministically before execution.
+        </li>
+        <li>
+          <strong class="text-ink">Sign the three-way ownership split and Day-90 distribution plan.</strong> Put Platform on the runtime and bundle distribution, App Teams on co-located tool policies, and Security on CI-enforced global forbid invariants before policy count crosses 20 rules, with a clear plan to distribute enforcement to sidecars and domain gateways as you scale.
+        </li>
+      </ol>
+    </section>
+
+    <!-- Primary Sources Verification Table -->
+    <section id="primary-sources" class="mt-12 pt-8 border-t border-hairline">
+      <p class="font-label text-label-sm uppercase tracking-wider text-primary mb-2">VERIFIED REFERENCES</p>
+      <h2 class="font-headline text-headline-md text-ink mb-4">Primary Sources (Checked 2026-12-17)</h2>
+      <div class="overflow-x-auto border border-hairline rounded-sm bg-surface">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-hairline bg-tint font-label text-[11px] uppercase text-on-surface-variant">
+              <th class="py-3 px-4">Claim / Standard</th>
+              <th class="py-3 px-4">Source Organization</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Date Checked</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline">
+            {PRIMARY_SOURCES.map((src) => (
+              <tr class="hover:bg-canvas transition-colors align-top">
+                <td class="py-3 px-4 text-ink">
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" class="hover:text-primary underline underline-offset-4 decoration-hairline hover:decoration-primary">
+                    {src.claim} ↗
+                  </a>
+                </td>
+                <td class="py-3 px-4 text-on-surface-variant">{src.org}</td>
+                <td class="py-3 px-4 font-label text-xs text-on-surface-variant text-right whitespace-nowrap tabular-nums">{src.checked}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Template-Level Advisory Footer Box (Outside Body Prose) -->
+    <aside class="mt-14 pt-8 border-t border-hairline max-w-[68ch]">
+      <div class="p-6 bg-primary-container/40 border border-primary/20 rounded-sm">
+        <p class="font-label text-[11px] tracking-wider uppercase text-primary mb-2">ADVISORY</p>
+        <p class="font-body text-body-sm sm:text-body-md text-ink leading-relaxed">
+          Working through agent security, IAM, or pilot-to-production architecture in a hybrid enterprise? Start a conversation at
+          <button
+            type="button"
+            data-open-contact
+            data-contact-preselect="Architecture & Governance Review"
+            class="text-primary underline underline-offset-4 hover:text-ink font-medium ml-1"
+          >
+            {SITE.email}
+          </button>.
+        </p>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

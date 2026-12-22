@@ -1,0 +1,86 @@
+---
+import { SITE, CONTACT_TOPICS } from '../data/site';
+---
+
+<div
+  id="contactModal"
+  class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="contactModalTitle"
+>
+  <div class="bg-surface border border-hairline rounded-sm max-w-lg w-full p-6 sm:p-8 shadow-sm">
+    <div class="flex items-start justify-between gap-4 mb-5">
+      <div>
+        <p class="font-label text-[11px] uppercase tracking-[0.12em] text-primary mb-1">DIRECT INQUIRY</p>
+        <h2 id="contactModalTitle" class="font-headline text-headline-md text-ink">Start a conversation</h2>
+      </div>
+      <button
+        type="button"
+        data-close-contact
+        class="p-1.5 text-on-surface-variant hover:text-ink transition-colors"
+        aria-label="Close modal"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="font-body text-body-sm text-on-surface-variant leading-relaxed mb-6">
+      Reach out directly to discuss an active AI pilot, architecture review, or engineering engagement. No intake forms or automated sequences.
+    </p>
+
+    <div class="mb-6 p-3.5 bg-canvas border border-hairline rounded-sm flex items-center justify-between gap-3">
+      <span class="font-label text-body-sm text-ink">{SITE.email}</span>
+      <button
+        id="copyEmailBtn"
+        type="button"
+        data-copy-text={SITE.email}
+        data-copy-default="Copy email"
+        class="font-label text-xs px-3 py-1.5 rounded-sm border border-ink/25 bg-surface text-ink hover:border-primary transition-colors"
+      >
+        Copy email
+      </button>
+    </div>
+
+    <div class="mb-6">
+      <p class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant mb-2.5">
+        Optional topic (pre-fills email subject)
+      </p>
+      <div id="topicSelector" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {CONTACT_TOPICS.map((topic, idx) => (
+          <button
+            type="button"
+            data-contact-topic={topic}
+            class:list={[
+              'text-left px-3 py-2 rounded-sm border text-xs transition-colors',
+              idx === 0
+                ? 'border-primary bg-primary-container text-on-primary-container font-medium'
+                : 'border-hairline bg-canvas text-on-surface-variant hover:border-primary/40 hover:text-ink',
+            ]}
+          >
+            {topic}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-hairline">
+      <button
+        type="button"
+        data-close-contact
+        class="px-4 py-2 rounded-full text-body-sm text-on-surface-variant hover:text-ink transition-colors"
+      >
+        Close
+      </button>
+      <a
+        id="mailtoLink"
+        href={`mailto:${SITE.email}?subject=${encodeURIComponent('JJMU Advisory Inquiry: Architecture & Governance Review')}`}
+        class="px-5 py-2.5 rounded-full bg-primary text-on-primary text-body-sm font-medium hover:bg-primary-hover transition-colors"
+      >
+        Open in email client
+      </a>
+    </div>
+  </div>
+</div>

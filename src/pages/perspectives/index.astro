@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeriesRoadmap from '../../components/SeriesRoadmap.astro';
+import { SITE, CATEGORIES, PERSPECTIVES, getTagBadgeClasses } from '../../data/site';
+---
+
+<BaseLayout
+  title="Perspectives | JJMU Advisory Group"
+  description="Vendor-neutral canonical essays on enterprise AI architecture, governance, real-time voice agents, and unit economics."
+  canonicalPath="/perspectives"
+  activeNav="perspectives"
+>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+    <!-- Header -->
+    <div class="max-w-3xl mb-12">
+      <p class="font-label text-label-sm tracking-wider uppercase text-primary mb-3">PERSPECTIVES</p>
+      <h1 class="font-headline text-headline-lg sm:text-5xl text-ink leading-tight mb-5">
+        Architecture, governance, and unit economics for production AI.
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+        Vendor-neutral canonical essays written for engineering leaders, enterprise architects, and program owners taking AI systems from pilot to live traffic. Every piece includes primary-source citations and downloadable artifacts you can use with your team.
+      </p>
+    </div>
+
+    <!-- Featured Series Banner Card with Acoustic/Latency Artwork -->
+    <div id="series-hub-banner" class="bg-surface border border-hairline rounded-sm p-7 sm:p-9 mb-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7">
+          <span class="inline-block font-label text-[11px] tracking-wider uppercase px-2.5 py-1 rounded-sm bg-secondary-container text-on-secondary-container mb-3">
+            FLAGSHIP SERIES · 9 PARTS
+          </span>
+          <h2 class="font-headline text-headline-md sm:text-3xl text-ink mb-3">
+            <a href="/perspectives/voice-agents" class="hover:text-primary transition-colors">
+              Building Voice Agents That Survive Production
+            </a>
+          </h2>
+          <p class="font-body text-body-sm sm:text-body-md text-on-surface-variant leading-relaxed mb-6">
+            Most voice AI programs stall not because the model fails, but because teams make nine architectural and commercial decisions in reverse order. Start with the Pillar Hub map and nine-question self-check, then work through unit economics, latency budgets, platform boundaries, and production gates.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="/perspectives/voice-agents"
+              class="px-4 py-2.5 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-primary-hover transition-colors"
+            >
+              Start with the series map -&gt;
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="border border-hairline rounded-sm overflow-hidden bg-canvas">
+            <img
+              src="/images/image_3.png"
+              alt="Precision acoustic waveform and latency budget layers for production voice agents"
+              class="w-full aspect-video object-cover"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <SeriesRoadmap initiallyExpanded={false} idPrefix="perspectives-index" />
+      </div>
+    </div>
+
+    <!-- Topic Filter Bar -->
+    <div class="flex flex-wrap items-center gap-2 mb-8" role="tablist" aria-label="Filter published perspectives">
+      {CATEGORIES.map((cat, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-filter-btn="perspectives"
+          data-category={cat}
+          class:list={[
+            'px-3.5 py-1.5 rounded-full border font-label text-label-sm transition-colors',
+            idx === 0
+              ? 'bg-primary text-on-primary border-primary'
+              : 'bg-surface text-on-surface-variant border-hairline hover:border-primary/40 hover:text-ink',
+          ]}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <!-- 2-Column Published Articles Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
+      {PERSPECTIVES.map((item) => (
+        <article
+          data-filter-item="perspectives"
+          data-item-category={item.category}
+          class="group p-6 sm:p-7 bg-surface border border-hairline rounded-sm hover:border-primary/50 transition-colors flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 font-label text-[11px] mb-3">
+              <span class={`px-2 py-0.5 rounded-sm uppercase tracking-wider ${getTagBadgeClasses(item.category)}`}>
+                {item.tag}
+              </span>
+              <span class="text-on-surface-variant tabular-nums">{item.date}</span>
+            </div>
+            <h3 class="font-headline text-2xl text-ink group-hover:text-primary transition-colors leading-snug mb-3">
+              <a href={item.href} class="focus:outline-none">
+                {item.title}
+              </a>
+            </h3>
+            <p class="font-body text-body-sm text-on-surface-variant leading-relaxed mb-5">
+              {item.summary}
+            </p>
+          </div>
+          <div class="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              {item.artifacts.map((art) => (
+                <span class="font-label text-[11px] px-2 py-0.5 rounded-sm bg-canvas border border-hairline text-on-surface-variant">
+                  {art}
+                </span>
+              ))}
+            </div>
+            <a href={item.href} class="font-label text-xs text-primary hover:text-ink transition-colors">
+              Read -&gt;
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Bottom Companion GitHub Strip -->
+    <div class="bg-surface border border-hairline rounded-sm p-7 sm:p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="font-label text-label-sm uppercase tracking-wider text-primary mb-1.5">COMPANION REPOSITORIES</p>
+          <h3 class="font-headline text-headline-md text-ink">Code, schemas, and rubrics</h3>
+        </div>
+        <a href="/artifacts" class="font-label text-label-sm text-primary hover:text-ink font-medium transition-colors self-start md:self-center">
+          Open Artifacts Hub -&gt;
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <a
+          href={SITE.enterpriseRepoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-5 bg-canvas border border-hairline hover:border-primary/50 transition-colors rounded-sm block"
+        >
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-label text-label-sm font-medium text-ink">enterprise-ai-production-kit</span>
+            <span class="font-label text-[11px] text-on-ci-container bg-ci-container px-2 py-0.5 rounded-sm">pytest CI: passing</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Control plane rollout checklists, RACI governance matrices, and starter Envoy/OPA policies.
+          </p>
+        </a>
+        <a
+          href={SITE.voiceRepoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-5 bg-canvas border border-hairline hover:border-primary/50 transition-colors rounded-sm block"
+        >
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-label text-label-sm font-medium text-ink">voice-agents-production-kit</span>
+            <span class="font-label text-[11px] text-on-ci-container bg-ci-container px-2 py-0.5 rounded-sm">pytest CI: passing</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Unit-economics models, FastAPI platform boundary stubs, tool brokers, and vendor evaluation rubrics.
+          </p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('[data-filter-btn="perspectives"]');
+      const items = document.querySelectorAll('[data-filter-item="perspectives"]');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-category') || 'All';
+          buttons.forEach((b) => {
+            const active = b.getAttribute('data-category') === cat;
+            b.setAttribute('aria-selected', String(active));
+            b.className = active
+              ? 'px-3.5 py-1.5 rounded-full border font-label text-label-sm transition-colors bg-primary text-on-primary border-primary'
+              : 'px-3.5 py-1.5 rounded-full border font-label text-label-sm transition-colors bg-surface text-on-surface-variant border-hairline hover:border-primary/40 hover:text-ink';
+          });
+          items.forEach((el) => {
+            const itemCat = el.getAttribute('data-item-category');
+            el.classList.toggle('hidden', cat !== 'All' && itemCat !== cat);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Open-Source Artifacts | JJMU Advisory Group"
+  description="MIT-licensed engineering checklists, governance matrices, OPA Rego policies, unit-economics simulators, and FastAPI stubs."
+  canonicalPath="/artifacts"
+  activeNav="artifacts"
+>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+    <!-- Header -->
+    <div class="max-w-3xl mb-12">
+      <p class="font-label text-label-sm tracking-wider uppercase text-primary mb-3">OPEN-SOURCE ARTIFACTS</p>
+      <h1 class="font-headline text-headline-lg sm:text-5xl text-ink leading-tight mb-5">
+        Code, schemas, and rubrics.
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+        We keep runnable code, SQL schemas, OPA policies, and CSV rubrics out of slide decks and in versioned repositories with automated tests.
+      </p>
+    </div>
+
+    <!-- Two Clean Repository Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Repo 1: enterprise-ai-production-kit -->
+      <div class="bg-surface border border-hairline rounded-sm flex flex-col">
+        <div class="p-6 sm:p-7 border-b border-hairline">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="font-label text-base font-medium text-ink">enterprise-ai-production-kit</h2>
+            <span class="font-label text-[11px] text-on-ci-container bg-ci-container border border-ci/20 px-2.5 py-0.5 rounded-sm">
+              pytest CI passing
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant leading-relaxed mb-4">
+            Reusable architecture checklists, governance matrices, and starter policies for production enterprise AI systems.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 font-label text-[11px] text-on-surface-variant">
+            <span class="px-2 py-0.5 bg-tint border border-hairline rounded-sm">MIT License</span>
+            <span class="px-2 py-0.5 bg-tint border border-hairline rounded-sm">v0.1.0</span>
+            <span class="px-2 py-0.5 bg-tint border border-hairline rounded-sm">github.com/{SITE.githubUsername}</span>
+          </div>
+        </div>
+
+        <!-- Folder Tree with Direct Local Downloads -->
+        <div class="p-6 sm:p-7 bg-canvas font-label text-xs flex-1">
+          <div class="text-ink font-medium mb-3">01-agent-control-plane/</div>
+          <ul class="space-y-2.5 pl-4 border-l border-hairline text-on-surface-variant">
+            <li class="flex items-center justify-between gap-2">
+              <a href={SITE.enterpriseControlPlaneUrl} target="_blank" rel="noopener noreferrer" class="text-ink hover:text-primary transition-colors">
+                README.md ↗
+              </a>
+              <span class="text-[11px]">Overview &amp; usage</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <a href="/artifacts/01-agent-control-plane/30-day-control-plane-rollout-checklist.csv" download class="text-ink hover:text-primary transition-colors">
+                30-day-control-plane-rollout-checklist.csv ↓
+              </a>
+              <span class="text-[11px]">16-milestone plan</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <a href="/artifacts/01-agent-control-plane/policy-ownership-raci-matrix.csv" download class="text-ink hover:text-primary transition-colors">
+                policy-ownership-raci-matrix.csv ↓
+              </a>
+              <span class="text-[11px]">Governance RACI</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <a href="/artifacts/01-agent-control-plane/envoy-opa-guardrails.rego" download class="text-ink hover:text-primary transition-colors">
+                envoy-opa-guardrails.rego ↓
+              </a>
+              <span class="text-[11px]">OPA Rego v1 policy</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <a href={SITE.enterpriseControlPlaneUrl} target="_blank" rel="noopener noreferrer" class="text-ink hover:text-primary transition-colors">
+                test_guardrails.py ↗
+              </a>
+              <span class="text-[11px]">pytest CI suite</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="px-6 py-4 border-t border-hairline bg-surface flex flex-wrap items-center justify-between gap-3 font-label text-xs">
+          <a href="/perspectives/enterprise-ai-agent-control-plane" class="text-primary hover:text-ink font-medium transition-colors">
+            Read canonical essay -&gt;
+          </a>
+          <a href={SITE.enterpriseRepoUrl} target="_blank" rel="noopener noreferrer" class="text-on-surface-variant hover:text-ink transition-colors">
+            View on GitHub ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Repo 2: voice-agents-production-kit -->
+      <div class="bg-surface border border-hairline rounded-sm flex flex-col">
+        <div class="p-6 sm:p-7 border-b border-hairline">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="font-label text-base font-medium text-ink">voice-agents-production-kit</h2>
+            <span class="font-label text-[11px] text-on-ci-container bg-ci-container border border-ci/20 px-2.5 py-0.5 rounded-sm">
+              pytest CI passing
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant leading-relaxed mb-4">
+            Companion code, unit-economics simulators, platform boundary stubs, and vendor evaluation rubrics for production voice agents.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 font-label text-[11px] text-on-surface-variant">
+            <span class="px-2 py-0.5 bg-tint border border-hairline rounded-sm">MIT License</span>
+            <span class="px-2 py-0.5 bg-tint border border-hairline rounded-sm">v0.4.0</span>
+            <span class="px-2 py-0.5 bg-tint border border-hairline rounded-sm">github.com/{SITE.githubUsername}</span>
+          </div>
+        </div>
+
+        <!-- Folder Tree -->
+        <div class="p-6 sm:p-7 bg-canvas font-label text-xs flex-1 space-y-4">
+          <div>
+            <div class="text-ink font-medium mb-1">02-platform-boundary/</div>
+            <div class="pl-4 border-l border-hairline text-on-surface-variant flex justify-between">
+              <span class="text-ink">endpoint_stub.py</span>
+              <span class="text-[11px]">FastAPI boundary stub</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-ink font-medium mb-1">05-bake-off/</div>
+            <div class="pl-4 border-l border-hairline text-on-surface-variant flex justify-between">
+              <span class="text-ink">rubric.csv</span>
+              <span class="text-[11px]">19-criterion rubric</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-ink font-medium mb-1">07-unit-economics/</div>
+            <div class="pl-4 border-l border-hairline text-on-surface-variant flex justify-between">
+              <span class="text-ink">model.py</span>
+              <span class="text-[11px]">6-input cost simulator</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-ink font-medium mb-1">09-framework-or-build/</div>
+            <div class="pl-4 border-l border-hairline text-on-surface-variant flex justify-between">
+              <span class="text-ink">tool_broker.py</span>
+              <span class="text-[11px]">Deterministic tool broker</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 border-t border-hairline bg-surface flex flex-wrap items-center justify-between gap-3 font-label text-xs">
+          <a href="/perspectives/voice-agents" class="text-primary hover:text-ink font-medium transition-colors">
+            Explore 9-part series -&gt;
+          </a>
+          <a href={SITE.voiceRepoUrl} target="_blank" rel="noopener noreferrer" class="text-on-surface-variant hover:text-ink transition-colors">
+            View on GitHub ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
