@@ -1,4 +1,4 @@
-# JJMU Advisory Group Website (Astro + Tailwind CSS for Cloudflare Pages)
+# JJMU Advisory Group Website (Astro + Tailwind CSS on Firebase Hosting)
 
 Static Astro 5 site built from the JJMU Editorial Production design system for `https://jjmugroup.com`.
 
@@ -30,8 +30,8 @@ npm run build
 npm run preview
 ```
 
-## Cloudflare Pages Settings
-- **Framework preset:** `Astro`
-- **Build command:** `npm run build`
-- **Build output directory:** `dist`
-- **Environment variable:** `NODE_VERSION = 20`
+## Hosting and Deployment (Firebase Hosting)
+- **Firebase project:** `jjmu-website` (set in `.firebaserc`)
+- **Deploys:** every push to `main` runs `.github/workflows/deploy-firebase.yml`, which builds the site with Node 20 and deploys `dist` to the live site. You can also run the workflow by hand from the Actions tab.
+- **Authentication:** the workflow signs in to Google Cloud with Workload Identity Federation, so there is no key to store or rotate.
+- **Security and caching headers:** set in the `headers` section of `firebase.json`. Firebase does not read a `_headers` file.
