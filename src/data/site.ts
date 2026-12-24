@@ -9,6 +9,13 @@ export const SITE = {
   defaultTitle: 'JJMU Advisory Group | Enterprise AI Advisory & Architecture',
   defaultDescription:
     'We help enterprise leaders design, govern, and ship production AI systems, turning emerging technology and commercial strategy into measurable business advantage.',
+  shareImage: {
+    path: '/images/share-card.jpg',
+    type: 'image/jpeg',
+    width: 1200,
+    height: 630,
+    alt: 'JJMU Advisory Group: Start with the business decision. Ship systems that survive production.',
+  },
   githubUsername: 'asimasiddiqui',
   githubProfileUrl: 'https://github.com/asimasiddiqui',
   enterpriseRepoUrl: 'https://github.com/asimasiddiqui/enterprise-ai-production-kit',
