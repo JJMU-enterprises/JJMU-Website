@@ -64,7 +64,7 @@ import { SITE, CATEGORIES, PERSPECTIVES, getTagBadgeClasses } from '../../data/s
     </div>
 
     <!-- Topic Filter Bar -->
-    <div class="flex flex-wrap items-center gap-2 mb-8" role="tablist" aria-label="Filter published perspectives">
+    <div class="flex flex-wrap items-center gap-2 mb-8" role="tablist" aria-label="Filter perspectives by topic">
       {CATEGORIES.map((cat, idx) => (
         <button
           type="button"
@@ -84,7 +84,7 @@ import { SITE, CATEGORIES, PERSPECTIVES, getTagBadgeClasses } from '../../data/s
       ))}
     </div>
 
-    <!-- 2-Column Published Articles Grid -->
+    <!-- 2-Column Articles Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
       {PERSPECTIVES.map((item) => (
         <article
@@ -97,7 +97,7 @@ import { SITE, CATEGORIES, PERSPECTIVES, getTagBadgeClasses } from '../../data/s
               <span class={`px-2 py-0.5 rounded-sm uppercase tracking-wider ${getTagBadgeClasses(item.category)}`}>
                 {item.tag}
               </span>
-              <span class="text-on-surface-variant tabular-nums">{item.date}</span>
+              <span class="text-on-surface-variant tabular-nums">{item.status === 'Live' ? item.date : item.status}</span>
             </div>
             <h3 class="font-headline text-2xl text-ink group-hover:text-primary transition-colors leading-snug mb-3">
               <a href={item.href} class="focus:outline-none">
@@ -117,7 +117,7 @@ import { SITE, CATEGORIES, PERSPECTIVES, getTagBadgeClasses } from '../../data/s
               ))}
             </div>
             <a href={item.href} class="font-label text-xs text-primary hover:text-ink transition-colors">
-              Read -&gt;
+              {item.status === 'Live' ? 'Read' : 'View series map'} -&gt;
             </a>
           </div>
         </article>

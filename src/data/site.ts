@@ -29,10 +29,13 @@ export const CATEGORIES = [
 
 export type PerspectiveCategory = Exclude<(typeof CATEGORIES)[number], 'All'>;
 
+export type ReleaseStatus = 'Live' | 'Upcoming (Biweekly)';
+
 export interface PerspectiveItem {
   id: string;
   slug: string;
   href: string;
+  status: ReleaseStatus;
   date: string;
   pubDateRfc822: string;
   category: PerspectiveCategory;
@@ -49,6 +52,7 @@ export const PERSPECTIVES: PerspectiveItem[] = [
     id: 'agent-control-plane',
     slug: 'enterprise-ai-agent-control-plane',
     href: '/perspectives/enterprise-ai-agent-control-plane',
+    status: 'Live',
     date: '2026-12-21',
     pubDateRfc822: 'Mon, 21 Dec 2026 14:00:00 GMT',
     category: 'Enterprise AI & Governance',
@@ -64,6 +68,7 @@ export const PERSPECTIVES: PerspectiveItem[] = [
     id: 'voice-agents-hub',
     slug: 'voice-agents',
     href: '/perspectives/voice-agents',
+    status: 'Live',
     date: '2026-12-21',
     pubDateRfc822: 'Mon, 21 Dec 2026 14:00:00 GMT',
     category: 'Voice & Real-Time Agents',
@@ -79,6 +84,7 @@ export const PERSPECTIVES: PerspectiveItem[] = [
     id: 'voice-unit-economics',
     slug: 'voice-agent-cost-per-minute-unit-economics-model',
     href: '/perspectives/voice-agents#roadmap',
+    status: 'Upcoming (Biweekly)',
     date: '2026-12-21',
     pubDateRfc822: 'Mon, 21 Dec 2026 14:00:00 GMT',
     category: 'Commercial & Unit Economics',
@@ -94,6 +100,7 @@ export const PERSPECTIVES: PerspectiveItem[] = [
     id: 'voice-latency-budget',
     slug: 'voice-agent-latency-budget',
     href: '/perspectives/voice-agents#roadmap',
+    status: 'Upcoming (Biweekly)',
     date: '2026-12-21',
     pubDateRfc822: 'Mon, 21 Dec 2026 14:00:00 GMT',
     category: 'Voice & Real-Time Agents',
@@ -109,6 +116,7 @@ export const PERSPECTIVES: PerspectiveItem[] = [
     id: 'pilot-to-prod-gate',
     slug: 'voice-agent-pilot-to-production-gate-checklist',
     href: '/perspectives/voice-agents#roadmap',
+    status: 'Upcoming (Biweekly)',
     date: '2026-12-21',
     pubDateRfc822: 'Mon, 21 Dec 2026 14:00:00 GMT',
     category: 'Enterprise AI & Governance',
@@ -122,13 +130,16 @@ export const PERSPECTIVES: PerspectiveItem[] = [
   },
 ];
 
+// Only essays with a page of their own belong in llms.txt and the RSS feed.
+export const LIVE_PERSPECTIVES = PERSPECTIVES.filter((p) => p.status === 'Live');
+
 export interface RoadmapRow {
   order: string;
   part: string;
   slug: string;
   title: string;
   artifact: string;
-  status: 'Live' | 'Upcoming (Biweekly)';
+  status: ReleaseStatus;
 }
 
 export const SERIES_ROADMAP: RoadmapRow[] = [
@@ -146,7 +157,7 @@ export const SERIES_ROADMAP: RoadmapRow[] = [
     slug: 'voice-agent-cost-per-minute-unit-economics-model',
     title: 'What a Voice Minute Actually Costs: Building the Unit-Economics Model',
     artifact: 'model.py (Python Simulator)',
-    status: 'Live',
+    status: 'Upcoming (Biweekly)',
   },
   {
     order: '03',
@@ -186,7 +197,7 @@ export const SERIES_ROADMAP: RoadmapRow[] = [
     slug: 'voice-agent-latency-budget',
     title: 'Latency Architecture: The Budget That Decides Whether Your Agent Feels Human',
     artifact: '7-Stage Millisecond Budget',
-    status: 'Live',
+    status: 'Upcoming (Biweekly)',
   },
   {
     order: '08',
@@ -202,7 +213,7 @@ export const SERIES_ROADMAP: RoadmapRow[] = [
     slug: 'voice-agent-pilot-to-production-gate-checklist',
     title: 'The Pilot-to-Production Gate Checklist',
     artifact: '56-Item Gate & Postgres Schema',
-    status: 'Live',
+    status: 'Upcoming (Biweekly)',
   },
 ];
 
@@ -277,7 +288,7 @@ export function getTagBadgeClasses(category: PerspectiveCategory): string {
 }
 
 export function buildLlmsTxt(): string {
-  const perspectiveLines = PERSPECTIVES.map(
+  const perspectiveLines = LIVE_PERSPECTIVES.map(
     (p) => `- ${SITE.url}/perspectives/${p.slug}\n  Title: ${p.title}\n  Summary: ${p.summary}`
   ).join('\n');
 
@@ -326,7 +337,7 @@ function escapeXml(str: string): string {
 }
 
 export function buildRssXml(): string {
-  const items = PERSPECTIVES.map(
+  const items = LIVE_PERSPECTIVES.map(
     (p) => `    <item>
       <title>${escapeXml(p.title)}</title>
       <link>${SITE.url}/perspectives/${p.slug}</link>
