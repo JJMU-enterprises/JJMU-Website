@@ -308,7 +308,7 @@ ${perspectiveLines}
 
 ## Open-Source Engineering Artifacts (MIT License)
 - ${SITE.enterpriseRepoUrl} (v0.1.0): 30-day rollout checklist CSV, policy ownership RACI CSV, starter Envoy/OPA Rego guardrails, pytest CI suite.
-- ${SITE.voiceRepoUrl} (v0.4.0): FastAPI platform boundary stub, 19-criterion bake-off rubric CSV, 6-input unit-economics Python simulator, deterministic tool broker.
+- voice-agents-production-kit (coming soon, not yet published): FastAPI platform boundary stub, 19-criterion bake-off rubric CSV, 6-input unit-economics Python simulator, deterministic tool broker.
 
 ## Machine-Readable Feeds
 - Index: ${SITE.url}/llms.txt
