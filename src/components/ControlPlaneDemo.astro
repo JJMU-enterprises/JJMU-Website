@@ -1,0 +1,133 @@
+---
+// Interactive hero figure. The outcomes mirror the starter Rego policy in the
+// control plane essay: a call needs a human identity (sub) and an agent identity (act).
+const MONO = 'JetBrains Mono, monospace';
+const SANS = 'Inter, sans-serif';
+---
+
+<figure id="cpDemo" data-mode="deny" class="bg-surface border border-hairline rounded p-4 sm:p-5">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <span class="font-label text-[11px] uppercase tracking-wider text-primary">Agent control plane</span>
+    <div class="inline-flex rounded-sm border border-hairline bg-canvas p-0.5 font-label text-[11px]" role="group" aria-label="Choose how the agent signs in">
+      <button type="button" data-cp-mode="deny" aria-pressed="true" class="cp-btn px-3 py-1.5 rounded-sm transition-colors">Shared account</button>
+      <button type="button" data-cp-mode="allow" aria-pressed="false" class="cp-btn px-3 py-1.5 rounded-sm transition-colors">Named user</button>
+    </div>
+  </div>
+
+  <svg viewBox="0 0 420 312" class="w-full h-auto" role="img" aria-label="An AI agent's request passes through a policy gate before it can reach customer records. Requests from a shared account are blocked. Requests tied to a named user are allowed.">
+    <!-- Agent -->
+    <rect x="1" y="1" width="418" height="66" rx="3" fill="#FAF9F6" stroke="#E4E1D8"></rect>
+    <text x="16" y="25" font-family={MONO} font-size="12.5" fill="#1D4B59">AI AGENT</text>
+    <text x="16" y="50" font-family={SANS} font-size="15" font-weight="500" fill="#141413">Requests a customer record</text>
+    <text x="404" y="25" text-anchor="end" font-family={MONO} font-size="12.5" fill="#575550" class="cp-deny">svc-shared-01</text>
+    <text x="404" y="25" text-anchor="end" font-family={MONO} font-size="12.5" fill="#575550" class="cp-allow">usr_842</text>
+
+    <path d="M 210 67 L 210 103" fill="none" stroke-width="2" class="cp-line cp-flow"></path>
+
+    <!-- Policy gate -->
+    <rect x="1" y="103" width="418" height="92" rx="3" stroke-width="1.5" class="cp-gate"></rect>
+    <text x="16" y="127" font-family={MONO} font-size="12.5" fill="#141413">POLICY GATE</text>
+    <text x="404" y="127" text-anchor="end" font-family={MONO} font-size="12.5" fill="#575550">Envoy + OPA</text>
+    <g font-family={SANS} font-size="14" class="cp-deny" fill="#7E562E">
+      <text x="16" y="153">✕  No human identity on the request</text>
+      <text x="16" y="177">✕  No agent identity on the request</text>
+    </g>
+    <g font-family={SANS} font-size="14" class="cp-allow" fill="#1F5E3B">
+      <text x="16" y="153">✓  Human identity confirmed</text>
+      <text x="16" y="177">✓  Agent identity confirmed</text>
+    </g>
+
+    <path d="M 210 195 L 210 231" fill="none" stroke="#1F5E3B" stroke-width="2" class="cp-allow cp-flow"></path>
+    <path d="M 210 195 L 210 231" fill="none" stroke="#E4E1D8" stroke-width="2" class="cp-deny"></path>
+    <g class="cp-deny">
+      <circle cx="210" cy="213" r="11" fill="#F7EDE2" stroke="#7E562E" stroke-width="1.5"></circle>
+      <path d="M 206 209 L 214 217 M 214 209 L 206 217" stroke="#7E562E" stroke-width="1.8" stroke-linecap="round"></path>
+    </g>
+
+    <!-- System of record -->
+    <rect x="1" y="231" width="418" height="66" rx="3" fill="#FAF9F6" class="cp-target"></rect>
+    <text x="16" y="255" font-family={MONO} font-size="12.5" fill="#1D4B59">SYSTEM OF RECORD</text>
+    <text x="16" y="280" font-family={SANS} font-size="15" font-weight="500" fill="#141413">Customer data (CRM)</text>
+    <text x="404" y="280" text-anchor="end" font-family={MONO} font-size="13" font-weight="500" fill="#7E562E" class="cp-deny">BLOCKED</text>
+    <text x="404" y="280" text-anchor="end" font-family={MONO} font-size="13" font-weight="500" fill="#1F5E3B" class="cp-allow">ALLOWED</text>
+  </svg>
+
+  <figcaption class="pt-3 border-t border-hairline">
+    <p id="cpOutcome" aria-live="polite" class="font-body text-body-sm text-on-surface-variant min-h-[66px] sm:min-h-[44px]">
+      A shared account can't show who asked, so the request never reaches customer data.
+    </p>
+    <a href="/perspectives/enterprise-ai-agent-control-plane" class="inline-block mt-2 font-label text-label-sm text-primary hover:text-ink font-medium transition-colors">
+      Read the control plane essay -&gt;
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  #cpDemo[data-mode='deny'] .cp-allow,
+  #cpDemo[data-mode='allow'] .cp-deny {
+    display: none;
+  }
+  .cp-btn {
+    color: #575550;
+  }
+  .cp-btn:hover {
+    color: #141413;
+  }
+  .cp-btn[aria-pressed='true'] {
+    background-color: #1d4b59;
+    color: #ffffff;
+  }
+  .cp-gate {
+    fill: #f7ede2;
+    stroke: #7e562e;
+  }
+  .cp-line {
+    stroke: #7e562e;
+  }
+  .cp-target {
+    stroke: #e4e1d8;
+  }
+  [data-mode='allow'] .cp-gate {
+    fill: #e8f4ed;
+    stroke: #1f5e3b;
+  }
+  [data-mode='allow'] .cp-line,
+  [data-mode='allow'] .cp-target {
+    stroke: #1f5e3b;
+  }
+  .cp-flow {
+    stroke-dasharray: 6 6;
+    animation: cpFlow 1.2s linear infinite;
+  }
+  @keyframes cpFlow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cp-flow {
+      animation: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const demo = document.getElementById('cpDemo');
+    const outcome = document.getElementById('cpOutcome');
+    if (!demo || !outcome) return;
+    const copy = {
+      deny: "A shared account can't show who asked, so the request never reaches customer data.",
+      allow: 'The request carries a named person and a known agent, so it goes through and can be traced.',
+    };
+    const buttons = demo.querySelectorAll('[data-cp-mode]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-cp-mode');
+        demo.setAttribute('data-mode', mode);
+        outcome.textContent = copy[mode];
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      });
+    });
+  })();
+</script>

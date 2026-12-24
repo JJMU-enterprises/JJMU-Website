@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ControlPlaneDemo from '../components/ControlPlaneDemo.astro';
 import { SITE, CATEGORIES, PERSPECTIVES, getTagBadgeClasses } from '../data/site';
 
 const homeJsonLd = {
@@ -16,6 +17,11 @@ const homeJsonLd = {
     sameAs: [SITE.githubProfileUrl],
   },
 };
+
+const BACKGROUND = [
+  { title: 'IBM', detail: 'Led worldwide architecture and integration teams' },
+  { title: 'Startup founder', detail: 'Product design, development, strategy and sales strategy' },
+];
 ---
 
 <BaseLayout
@@ -26,7 +32,7 @@ const homeJsonLd = {
   jsonLd={homeJsonLd}
 >
   <!-- 1. Hero Section (Editorial Split with Architectural Visual) -->
-  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-14 sm:pt-20 sm:pb-20">
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-14 sm:pt-16 sm:pb-16">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       <!-- Left Column: Core Thesis & Actions -->
       <div class="lg:col-span-7">
@@ -57,32 +63,27 @@ const homeJsonLd = {
         </div>
       </div>
 
-      <!-- Right Column: Architectural Control Plane Visual -->
+      <!-- Right Column: Interactive Control Plane Demo -->
       <div class="lg:col-span-5">
-        <figure class="bg-surface border border-hairline rounded p-2.5">
-          <div class="overflow-hidden rounded-sm bg-tint">
-            <img
-              src="/images/hero-control-plane.webp"
-              alt="Architectural sculpture representing deterministic enterprise AI control planes"
-              class="w-full aspect-[4/3] object-cover"
-              loading="eager"
-            />
-          </div>
-          <figcaption class="pt-3 pb-1 px-1.5 flex items-center justify-between font-label text-[11px] text-on-surface-variant">
-            <span class="uppercase tracking-wider text-primary">FIG 01 · CONTROL PLANE</span>
-            <span>PROBABILISTIC AI · DETERMINISTIC GOVERNANCE</span>
-          </figcaption>
-        </figure>
+        <ControlPlaneDemo />
       </div>
     </div>
 
-    <!-- Subtle Bottom Hairline Metadata Strip -->
-    <div class="mt-14 pt-6 border-t border-hairline flex flex-wrap items-center gap-x-6 gap-y-2 font-label text-label-sm text-on-surface-variant">
-      <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>20+ Years Enterprise Architecture</span>
-      <span class="text-hairline hidden sm:inline">|</span>
-      <span>Vendor-Neutral Canonical Essays</span>
-      <span class="text-hairline hidden sm:inline">|</span>
-      <span>MIT-Licensed Engineering Artifacts</span>
+    <!-- Principal's Background -->
+    <div class="mt-12 pt-7 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-6">
+      <div class="sm:col-span-2 lg:col-span-4">
+        <p class="font-headline text-headline-sm text-ink">Led by {SITE.principal}</p>
+        <p class="font-body text-body-sm text-on-surface-variant mt-1">
+          20+ years in enterprise architecture and technology.
+          <a href="#about" class="text-primary hover:text-ink underline underline-offset-4 decoration-primary/40 transition-colors whitespace-nowrap">Full background</a>
+        </p>
+      </div>
+      {BACKGROUND.map(({ title, detail }) => (
+        <div class="sm:border-l sm:border-hairline sm:pl-5 lg:col-span-4">
+          <p class="font-body text-title-lg text-ink">{title}</p>
+          <p class="font-body text-body-sm text-on-surface-variant mt-1">{detail}</p>
+        </div>
+      ))}
     </div>
   </section>
 
@@ -351,7 +352,7 @@ const homeJsonLd = {
   </section>
 
   <!-- 5. Leadership / Principal Block (04 / LEADERSHIP) -->
-  <section id="about" class="border-t border-hairline bg-canvas">
+  <section id="about" class="scroll-mt-16 border-t border-hairline bg-canvas">
     <div class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
       <p class="font-label text-label-sm tracking-wider uppercase text-primary mb-8">04 / LEADERSHIP</p>
 
