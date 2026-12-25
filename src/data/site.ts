@@ -1,4 +1,5 @@
 export const SITE = {
+  gaMeasurementId: 'G-XJSWN7PD5R',
   name: 'JJMU Advisory Group',
   shortName: 'JJMU ADVISORY GROUP',
   url: 'https://jjmugroup.com',
