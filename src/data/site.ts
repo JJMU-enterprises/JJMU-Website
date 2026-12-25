@@ -28,13 +28,13 @@ export const SITE = {
   linkedinUrl: 'https://www.linkedin.com/in/asimasiddiqui/',
 } as const;
 
-// Shown on /privacy. Values in square brackets still need confirming before the page goes live.
+// Shown on /privacy. Keep analyticsRetention in step with the Google Analytics data retention setting.
 export const PRIVACY = {
   lastUpdated: 'December 25, 2026',
-  legalName: '[Legal name of the business]',
-  postalAddress: '[Postal address, including country]',
-  enquiryRetention: '[how long enquiry emails are kept]',
-  analyticsRetention: '[2 or 14 months, as set in Google Analytics]',
+  legalName: 'JJMU Enterprises LLC',
+  postalAddress: '2214 Sunny Spring, Missouri City, Texas, United States',
+  enquiryRetention: '12 months after our last contact',
+  analyticsRetention: '14 months',
 } as const;
 
 export const CATEGORIES = [
