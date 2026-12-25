@@ -1,4 +1,5 @@
 export const SITE = {
+  gaMeasurementId: 'G-XJSWN7PD5R',
   name: 'JJMU Advisory Group',
   shortName: 'JJMU ADVISORY GROUP',
   url: 'https://jjmugroup.com',
@@ -25,6 +26,15 @@ export const SITE = {
     'https://raw.githubusercontent.com/asimasiddiqui/enterprise-ai-production-kit/main/01-agent-control-plane',
   voiceRepoUrl: 'https://github.com/asimasiddiqui/voice-agents-production-kit',
   linkedinUrl: 'https://www.linkedin.com/in/asimasiddiqui/',
+} as const;
+
+// Shown on /privacy. Keep analyticsRetention in step with the Google Analytics data retention setting.
+export const PRIVACY = {
+  lastUpdated: 'December 25, 2026',
+  legalName: 'JJMU Enterprises LLC',
+  postalAddress: '2214 Sunny Spring, Missouri City, Texas, United States',
+  enquiryRetention: '12 months after our last contact',
+  analyticsRetention: '14 months',
 } as const;
 
 export const CATEGORIES = [

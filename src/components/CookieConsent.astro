@@ -1,0 +1,115 @@
+---
+import { SITE } from '../data/site';
+
+// Google Analytics loads only after a visitor accepts, and only in production builds.
+const analyticsEnabled = import.meta.env.PROD;
+---
+
+<section
+  id="cookieConsent"
+  hidden
+  tabindex="-1"
+  aria-labelledby="cookieConsentTitle"
+  class="fixed bottom-4 inset-x-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-40 bg-surface border border-hairline rounded-sm shadow-sm p-5 focus:outline-none"
+>
+  <h2 id="cookieConsentTitle" class="font-title text-body-md font-medium text-ink mb-1">Analytics cookies</h2>
+  <p class="font-body text-body-sm text-on-surface-variant mb-4">
+    With your permission, this site uses Google Analytics cookies to see which pages people read. Nothing is sent to Google Analytics unless you accept. You can change your choice under Cookie settings in the footer. See the <a href="/privacy" class="text-primary underline underline-offset-4 hover:text-ink">privacy policy</a>.
+  </p>
+  <div class="grid grid-cols-2 gap-3">
+    <button
+      type="button"
+      data-cookie-choice="denied"
+      class="px-4 py-2 rounded-full border border-primary bg-surface text-primary text-body-sm font-medium hover:bg-primary-container transition-colors"
+    >
+      Decline
+    </button>
+    <button
+      type="button"
+      data-cookie-choice="granted"
+      class="px-4 py-2 rounded-full border border-primary bg-surface text-primary text-body-sm font-medium hover:bg-primary-container transition-colors"
+    >
+      Accept
+    </button>
+  </div>
+</section>
+
+<script is:inline define:vars={{ measurementId: SITE.gaMeasurementId, analyticsEnabled }}>
+  (() => {
+    const storageKey = 'jjmu-analytics-consent';
+    const banner = document.getElementById('cookieConsent');
+    let loaded = false;
+
+    // Storage can be blocked by the browser. The banner then asks again on the next page.
+    function readChoice() {
+      try {
+        return localStorage.getItem(storageKey);
+      } catch {
+        return null;
+      }
+    }
+
+    function saveChoice(choice) {
+      try {
+        localStorage.setItem(storageKey, choice);
+      } catch {}
+    }
+
+    function loadAnalytics() {
+      window[`ga-disable-${measurementId}`] = false;
+      if (loaded || !analyticsEnabled) return;
+      loaded = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId);
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+      document.head.appendChild(script);
+    }
+
+    function stopAnalytics() {
+      window[`ga-disable-${measurementId}`] = true;
+      const host = location.hostname;
+      const parent = host.split('.').slice(-2).join('.');
+      document.cookie.split('; ').forEach((cookie) => {
+        const name = cookie.split('=')[0];
+        if (name !== '_ga' && !name.startsWith('_ga_')) return;
+        ['', `; domain=${host}`, `; domain=.${parent}`].forEach((domain) => {
+          document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+        });
+      });
+    }
+
+    const choice = readChoice();
+    if (choice === 'granted') loadAnalytics();
+    else if (choice !== 'denied') banner.hidden = false;
+
+    document.addEventListener('click', (e) => {
+      if (!(e.target instanceof Element)) return;
+
+      if (e.target.closest('[data-cookie-settings]')) {
+        banner.hidden = false;
+        banner.focus();
+        return;
+      }
+
+      const button = e.target.closest('[data-cookie-choice]');
+      if (!button) return;
+      const newChoice = button.getAttribute('data-cookie-choice');
+      saveChoice(newChoice);
+      banner.hidden = true;
+      if (newChoice === 'granted') loadAnalytics();
+      else stopAnalytics();
+    });
+  })();
+</script>

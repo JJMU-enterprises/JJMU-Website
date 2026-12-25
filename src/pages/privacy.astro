@@ -1,0 +1,173 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, PRIVACY } from '../data/site';
+
+const linkClass = 'text-primary underline underline-offset-4 hover:text-ink';
+const headingClass = 'font-headline text-headline-sm text-ink mb-3';
+---
+
+<BaseLayout
+  title="Privacy Policy | JJMU Advisory Group"
+  description="What personal data jjmugroup.com handles, why, who receives it, and the rights and choices you have."
+  canonicalPath="/privacy"
+>
+  <article class="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+    <header class="max-w-[68ch] mb-10">
+      <h1 class="font-headline text-3xl sm:text-5xl text-ink leading-tight mb-4">Privacy policy</h1>
+      <p class="font-label text-label-sm text-on-surface-variant mb-5">Last updated {PRIVACY.lastUpdated}</p>
+      <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+        This site has no accounts, contact forms, or advertising. We handle personal data when you email us, when your browser loads the site, and, only if you accept, through Google Analytics.
+      </p>
+    </header>
+
+    <div class="max-w-[68ch] space-y-10 font-body text-body-md text-on-surface-variant leading-relaxed">
+      <section>
+        <h2 class={headingClass}>Who we are</h2>
+        <p>
+          {PRIVACY.legalName}, trading as {SITE.name}, is responsible for the personal data described here (the "controller").
+        </p>
+        <ul class="list-disc pl-5 mt-3 space-y-1">
+          <li>Address: {PRIVACY.postalAddress}</li>
+          <li>Email: <a href={`mailto:${SITE.email}`} class={linkClass}>{SITE.email}</a></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>When you email us</h2>
+        <p>
+          The contact window on this site shows our address and can open a message in your own email app. Nothing you choose there is sent to us until you send that email.
+        </p>
+        <p class="mt-3">
+          We then receive your name, your email address, and whatever you write. We use them to reply and to discuss or arrange work with you. Please leave out sensitive information we don't need.
+        </p>
+        <p class="mt-3">
+          <strong class="font-medium text-ink">Legal basis:</strong> our legitimate interest in answering enquiries, or taking steps you ask for before a contract.
+        </p>
+        <p class="mt-3">
+          <strong class="font-medium text-ink">Kept for:</strong> {PRIVACY.enquiryRetention}. If you become a client, our agreement and legal record-keeping duties may require longer.
+        </p>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>When you load the site</h2>
+        <p>
+          <strong class="font-medium text-ink">Hosting.</strong> The site runs on Google's Firebase Hosting, which receives your IP address so it can deliver pages. Google uses it to detect abuse and to report usage to us, and says it keeps IP data for a few months.
+        </p>
+        <p class="mt-3">
+          <strong class="font-medium text-ink">Fonts.</strong> Your browser downloads this site's typefaces from Google Fonts. Google receives your IP address, details of your browser, and the fact that the request came from this site.
+        </p>
+        <p class="mt-3">
+          <strong class="font-medium text-ink">Legal basis:</strong> our legitimate interest in running a secure, readable site.
+        </p>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>If you accept analytics</h2>
+        <p>
+          We use Google Analytics to see which pages people read. It does not load unless you choose Accept. It then records the pages you visit, actions such as scrolling and following links, the site that referred you, your type of device and browser, and your approximate location.
+        </p>
+        <p class="mt-3">
+          For visitors in the EU, Switzerland, and the UK, Google says it uses your IP address only to work out approximate location and then deletes it. We keep the advertising features of Google's tag switched off.
+        </p>
+        <p class="mt-3">
+          <strong class="font-medium text-ink">Legal basis:</strong> your consent. You can withdraw it at any time in
+          <button type="button" data-cookie-settings class={linkClass}>Cookie settings</button>.
+          Choosing Decline stops the tracking and removes the analytics cookies.
+        </p>
+        <p class="mt-3">
+          <strong class="font-medium text-ink">Kept for:</strong> {PRIVACY.analyticsRetention}. Totals that don't identify anyone may be kept longer.
+        </p>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>Cookies and browser storage</h2>
+        <div class="overflow-x-auto bg-surface border border-hairline rounded-sm">
+          <table class="w-full text-left text-body-sm">
+            <thead class="bg-tint text-ink">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-medium">Name</th>
+                <th scope="col" class="px-4 py-3 font-medium">Purpose</th>
+                <th scope="col" class="px-4 py-3 font-medium">Set when</th>
+                <th scope="col" class="px-4 py-3 font-medium">Lasts</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline align-top">
+              <tr>
+                <td class="px-4 py-3 font-label text-xs text-ink">jjmu-analytics-consent</td>
+                <td class="px-4 py-3">Remembers your cookie choice. It stays in your browser's local storage.</td>
+                <td class="px-4 py-3">You accept or decline</td>
+                <td class="px-4 py-3">Until you clear it</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-label text-xs text-ink">_ga</td>
+                <td class="px-4 py-3">Lets Google Analytics tell visitors apart.</td>
+                <td class="px-4 py-3">You accept</td>
+                <td class="px-4 py-3">Up to 2 years</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-label text-xs text-ink">_ga_*</td>
+                <td class="px-4 py-3">Keeps track of a visit for Google Analytics.</td>
+                <td class="px-4 py-3">You accept</td>
+                <td class="px-4 py-3">Up to 2 years</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>Who receives your data</h2>
+        <p>
+          Google provides our hosting, fonts, email, and analytics. We may also share data with professional advisers, or with authorities where the law requires it. We do not sell personal data, and we do not use it to make automated decisions about you.
+        </p>
+        <p class="mt-3">
+          Links to other sites, such as LinkedIn and GitHub, take you to services with their own privacy policies.
+        </p>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>Transfers outside Europe and the UK</h2>
+        <p>
+          Your data may be handled in the United States and other countries where Google operates. Google is certified under the EU-U.S. Data Privacy Framework, its UK Extension, and the Swiss-U.S. framework, and uses standard contractual clauses where those don't apply. Google explains this in its
+          <a href="https://policies.google.com/privacy/frameworks" class={linkClass}>data transfer frameworks</a>. You can ask us for more detail.
+        </p>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>Your rights</h2>
+        <p>If you are in the EU, the wider European Economic Area, or the UK, you can ask us to:</p>
+        <ul class="list-disc pl-5 mt-3 space-y-1">
+          <li>give you a copy of your data</li>
+          <li>correct it or delete it</li>
+          <li>limit how we use it</li>
+          <li>send it to you or someone else in a portable format</li>
+        </ul>
+        <p class="mt-3">
+          <strong class="font-medium text-ink">You can also object</strong> to any use based on our legitimate interests, and withdraw consent whenever you like. Withdrawing it doesn't affect what happened before.
+        </p>
+        <p class="mt-3">
+          You don't have to give us any personal data, but we can't reply to an enquiry without a way to reach you. To use any of these rights, email <a href={`mailto:${SITE.email}`} class={linkClass}>{SITE.email}</a>. We will normally answer within one month.
+        </p>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>Complaints</h2>
+        <p>
+          If you are unhappy with how we handle your data, email us at the same address. We will acknowledge your complaint within 30 days and tell you the outcome.
+        </p>
+        <p class="mt-3">
+          You can also complain to a regulator at any time. In the UK that is the
+          <a href="https://ico.org.uk/make-a-complaint/" class={linkClass}>Information Commissioner's Office</a>. In the EU or EEA it is
+          <a href="https://www.edpb.europa.eu/about-edpb/our-members_en" class={linkClass}>your national data protection authority</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class={headingClass}>Changes to this policy</h2>
+        <p>
+          We will update this page when our practices change, and change the date at the top. If a change affects something you agreed to, we will ask again.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
