@@ -28,6 +28,15 @@ export const SITE = {
   linkedinUrl: 'https://www.linkedin.com/in/asimasiddiqui/',
 } as const;
 
+// Shown on /privacy. Values in square brackets still need confirming before the page goes live.
+export const PRIVACY = {
+  lastUpdated: 'December 25, 2026',
+  legalName: '[Legal name of the business]',
+  postalAddress: '[Postal address, including country]',
+  enquiryRetention: '[how long enquiry emails are kept]',
+  analyticsRetention: '[2 or 14 months, as set in Google Analytics]',
+} as const;
+
 export const CATEGORIES = [
   'All',
   'Enterprise AI & Governance',
